@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shabbat Companion — Candle Lighting &amp; Detailed Weather</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .container { max-width: 680px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.75rem; color: var(--accent); margin-bottom: 4px; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input, select, button { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--card-border); font-size: 0.95rem; }
+    input, select { background: #0f172a; color: var(--text); flex: 1; min-width: 140px; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    button:hover { background: var(--primary-hover); }
+    button.accent { background: var(--accent); color: #0f172a; }
+    button.accent:hover { background: var(--accent-hover); }
+    .candle-box { text-align: center; padding: 16px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; margin-top: 10px; }
+    .candle-time { font-size: 2.2rem; font-weight: 800; color: var(--accent); margin: 4px 0; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .weather-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 10px; }
+    .weather-item { background: #0f172a; padding: 14px; border-radius: 10px; border: 1px solid var(--card-border); }
+    .weather-item h3 { font-size: 0.95rem; color: var(--accent); margin-bottom: 6px; }
+    .weather-temp { font-size: 1.35rem; font-weight: 700; margin-bottom: 4px; }
+    .weather-details { list-style: none; font-size: 0.82rem; color: #cbd5e1; margin-top: 8px; border-top: 1px solid #1e293b; padding-top: 8px; }
+    .weather-details li { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .weather-details span.lbl { color: var(--muted); }
+    .hourly-strip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; margin-top: 12px; border-top: 1px solid var(--card-border); }
+    .hour-pill { background: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; padding: 8px 10px; min-width: 78px; text-align: center; font-size: 0.8rem; flex-shrink: 0; }
+    .hour-pill .h-time { color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .hour-pill .h-temp { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .hour-pill .h-rain { color: #38bdf8; font-size: 0.75rem; margin-top: 2px; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-msg { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+    .advisory-banner { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); font-size: 0.85rem; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🕯️ Shabbat Companion</h1>
+      <p>Local Candle Lighting &amp; Detailed Shabbat Weather Forecast</p>
+    </header>
+
+    <div class="card">
+      <h2>
+        <span>Location &amp; Offset</span>
+        <span class="badge" id="tzBadge">Detecting TZ...</span>
+      </h2>
+      <div class="row">
+        <button id="gpsBtn" class="accent">📍 Use My Phone GPS</button>
+        <select id="offsetSelect" title="Candle Lighting Offset">
+          <option value="18" selected>18 min before sunset (Standard)</option>
+          <option value="20">20 min before sunset</option>
+          <option value="30">30 min before sunset</option>
+          <option value="40">40 min before sunset (Jerusalem)</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="text" id="cityInput" placeholder="Or enter city / ZIP (e.g., Miami Beach, FL)" />
+        <button id="searchBtn">Lookup</button>
+      </div>
+      <div class="status-msg" id="statusMsg">Ready. Click "Use My Phone GPS" or enter a city.</div>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none;">
+      <h2>
+        <span id="locationTitle">Your Location</span>
+        <span class="meta" id="parshaLabel"></span>
+      </h2>
+      <div class="candle-box">
+        <div class="meta" id="offsetDesc">Candle Lighting (18 min before sunset)</div>
+        <div class="candle-time" id="candleTime">--:--</div>
+        <div class="meta" id="havdalahTime">Havdalah: --:--</div>
+      </div>
+
+      <h2 style="margin-top:20px;">Expanded Shabbat Weather Forecast</h2>
+      <div class="advisory-banner" id="shabbatSummaryBanner">Loading walk &amp; outdoor conditions...</div>
+
+      <div class="weather-grid">
+        <div class="weather-item">
+          <h3>🕯️ Friday Evening (Walk to Shul)</h3>
+          <div class="weather-temp" id="friTemp">--°F</div>
+          <div class="meta" id="friDesc">--</div>
+          <ul class="weather-details" id="friDetails"></ul>
+        </div>
+        <div class="weather-item">
+          <h3>☀️ Shabbat Morning &amp; Day</h3>
+          <div class="weather-temp" id="satTemp">--°F</div>
+          <div class="meta" id="satDesc">--</div>
+          <ul class="weather-details" id="satDetails"></ul>
+        </div>
+        <div class="weather-item">
+          <h3>🌅 Motzei Shabbat / Havdalah</h3>
+          <div class="weather-temp" id="motzeiTemp">--°F</div>
+          <div class="meta" id="motzeiDesc">--</div>
+          <ul class="weather-details" id="motzeiDetails"></ul>
+        </div>
+      </div>
+
+      <h3 style="font-size:0.95rem; color:#e2e8f0; margin-top:16px;">Key Shabbat Timeline (Hourly Breakdown)</h3>
+      <div class="hourly-strip" id="hourlyStrip"></div>
+    </div>
+
+    <div class="card">
+      <h2>Friday 2:00 PM Notification Alert</h2>
+      <p class="meta" style="margin-bottom:12px;">
+        Keep this tab open or pinned on Friday afternoon to trigger an automatic 2:00 PM check, or test a notification right now.
+      </p>
+      <div class="row">
+        <button id="enableNotifBtn">🔔 Enable Friday 2:00 PM Alert</button>
+        <button id="testNotifBtn" style="background:#334155;">Send Test Notification</button>
+      </div>
+      <div class="status-msg" id="notifStatus">Notifications: Not yet enabled</div>
+    </div>
+  </div>
+
+  <script>
+    const tzId = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+    document.getElementById("tzBadge").textContent = tzId;
+
+    let currentCoords = null;
+    let currentSummary = "";
+    let alertTriggeredToday = false;
+
+    const statusMsg = document.getElementById("statusMsg");
+    const resultsCard = document.getElementById("resultsCard");
+
+    function formatIsoTime(isoStr) {
+      if (!isoStr) return "--:--";
+      const d = new Date(isoStr);
+      return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: tzId });
+    }
+
+    function describeWmoCode(code) {
+      if (code === 0) return "Clear sky";
+      if ([1, 2, 3].includes(code)) return "Partly cloudy";
+      if ([45, 48].includes(code)) return "Foggy";
+      if ([51, 53, 55, 61, 63, 65].includes(code)) return "Rain";
+      if ([71, 73, 75].includes(code)) return "Snow";
+      if ([80, 81, 82].includes(code)) return "Rain showers";
+      if ([95, 96, 99].includes(code)) return "Thunderstorms";
+      return "Mixed conditions";
+    }
+
+    function degToCompass(deg) {
+      const dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+      return dirs[Math.round(deg / 45) % 8];
+    }
+
+    async function fetchShabbatData(lat, lon, displayName) {
+      currentCoords = { lat, lon, displayName };
+      const offset = parseInt(document.getElementById("offsetSelect").value, 10) || 18;
+      statusMsg.textContent = `Fetching Hebcal (${offset}m offset, ${tzId}) & detailed weather for ${displayName}...`;
+
+      try {
+        const hebcalUrl = `https://www.hebcal.com/shabbat?cfg=json&geo=pos&latitude=${lat}&longitude=${lon}&tzid=${encodeURIComponent(tzId)}&M=on&b=${offset}`;
+        const hebcalRes = await fetch(hebcalUrl);
+        const hebcalData = await hebcalRes.json();
+
+        let candleStr = "--:--";
+        let havdalahStr = "--:--";
+        let parshaStr = "";
+
+        for (const item of hebcalData.items || []) {
+          if (item.category === "candles") {
+            candleStr = item.date ? formatIsoTime(item.date) : item.title.split(": ")[1];
+          } else if (item.category === "havdalah") {
+            havdalahStr = item.date ? formatIsoTime(item.date) : item.title.split(": ")[1];
+          } else if (item.category === "parashat") {
+            parshaStr = item.title;
+          }
+        }
+
+        // Expanded Open-Meteo query with daily + hourly metrics (feels-like, humidity, wind, UV, precip)
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+          `&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max,weathercode` +
+          `&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weathercode,wind_speed_10m` +
+          `&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=${encodeURIComponent(tzId)}&forecast_days=7`;
+
+        const weatherRes = await fetch(weatherUrl);
+        const weatherData = await weatherRes.json();
+        const daily = weatherData.daily;
+        const hourly = weatherData.hourly;
+
+        // Find upcoming Friday and Saturday dates in daily.time
+        let friIdx = daily.time.findIndex(dateStr => {
+          const d = new Date(dateStr + "T12:00:00");
+          return d.getDay() === 5;
+        });
+        if (friIdx < 0) friIdx = 0;
+        const satIdx = Math.min(friIdx + 1, daily.time.length - 1);
+
+        const friDateStr = daily.time[friIdx];
+        const satDateStr = daily.time[satIdx];
+
+        // Helper to grab hourly snapshot by YYYY-MM-DDTHH:00
+        function getHourSlot(targetPrefix) {
+          const idx = hourly.time.findIndex(t => t.startsWith(targetPrefix));
+          if (idx < 0) return null;
+          return {
+            temp: Math.round(hourly.temperature_2m[idx]),
+            feels: Math.round(hourly.apparent_temperature[idx]),
+            humidity: hourly.relative_humidity_2m[idx],
+            rainProb: hourly.precipitation_probability[idx],
+            wind: Math.round(hourly.wind_speed_10m[idx]),
+            cond: describeWmoCode(hourly.weathercode[idx])
+          };
+        }
+
+        const friEve = getHourSlot(`${friDateStr}T19:00`) || getHourSlot(`${friDateStr}T18:00`);
+        const satMorn = getHourSlot(`${satDateStr}T09:00`);
+        const satAfternoon = getHourSlot(`${satDateStr}T14:00`);
+        const satEve = getHourSlot(`${satDateStr}T20:00`) || getHourSlot(`${satDateStr}T19:00`);
+
+        const friHigh = Math.round(daily.temperature_2m_max[friIdx]);
+        const friLow = Math.round(daily.temperature_2m_min[friIdx]);
+        const friFeelsLow = Math.round(daily.apparent_temperature_min[friIdx]);
+        const friRain = daily.precipitation_probability_max[friIdx];
+        const friWind = Math.round(daily.wind_speed_10m_max[friIdx]);
+        const friWindDir = degToCompass(daily.wind_direction_10m_dominant[friIdx]);
+        const friCond = describeWmoCode(daily.weathercode[friIdx]);
+
+        const satHigh = Math.round(daily.temperature_2m_max[satIdx]);
+        const satLow = Math.round(daily.temperature_2m_min[satIdx]);
+        const satFeelsHigh = Math.round(daily.apparent_temperature_max[satIdx]);
+        const satRain = daily.precipitation_probability_max[satIdx];
+        const satPrecipIn = daily.precipitation_sum[satIdx];
+        const satWind = Math.round(daily.wind_speed_10m_max[satIdx]);
+        const satWindDir = degToCompass(daily.wind_direction_10m_dominant[satIdx]);
+        const satUv = daily.uv_index_max[satIdx];
+        const satCond = describeWmoCode(daily.weathercode[satIdx]);
+
+        // Populate Friday Evening card
+        document.getElementById("friTemp").textContent = friEve ? `${friEve.temp}°F` : `${friHigh}° / ${friLow}°F`;
+        document.getElementById("friDesc").textContent = friEve ? `${friEve.cond} (Feels like ${friEve.feels}°F)` : friCond;
+        document.getElementById("friDetails").innerHTML = `
+          <li><span class="lbl">Overnight Low</span><span>${friLow}°F (Feels ${friFeelsLow}°F)</span></li>
+          <li><span class="lbl">Rain Chance</span><span>${friEve ? friEve.rainProb : friRain}%</span></li>
+          <li><span class="lbl">Humidity</span><span>${friEve ? friEve.humidity + "%" : "--"}</span></li>
+          <li><span class="lbl">Wind</span><span>${friEve ? friEve.wind : friWind} mph ${friWindDir}</span></li>
+        `;
+
+        // Populate Saturday Day card
+        document.getElementById("satTemp").textContent = `${satHigh}° / ${satLow}°F`;
+        document.getElementById("satDesc").textContent = `${satCond} (Feels like ${satFeelsHigh}°F)`;
+        document.getElementById("satDetails").innerHTML = `
+          <li><span class="lbl">Morning (9 AM)</span><span>${satMorn ? satMorn.temp + "°F, " + satMorn.cond : "--"}</span></li>
+          <li><span class="lbl">Rain / Precip</span><span>${satRain}% (${satPrecipIn.toFixed(2)} in)</span></li>
+          <li><span class="lbl">Wind</span><span>Up to ${satWind} mph ${satWindDir}</span></li>
+          <li><span class="lbl">Max UV Index</span><span>${satUv}</span></li>
+        `;
+
+        // Populate Motzei Shabbat card
+        document.getElementById("motzeiTemp").textContent = satEve ? `${satEve.temp}°F` : `${satLow}°F`;
+        document.getElementById("motzeiDesc").textContent = satEve ? `${satEve.cond} (Feels like ${satEve.feels}°F)` : "Evening conditions";
+        document.getElementById("motzeiDetails").innerHTML = `
+          <li><span class="lbl">Havdalah</span><span>${havdalahStr}</span></li>
+          <li><span class="lbl">Rain Chance</span><span>${satEve ? satEve.rainProb : satRain}%</span></li>
+          <li><span class="lbl">Humidity</span><span>${satEve ? satEve.humidity + "%" : "--"}</span></li>
+          <li><span class="lbl">Wind</span><span>${satEve ? satEve.wind : satWind} mph ${satWindDir}</span></li>
+        `;
+
+        // Build practical Shabbat walk advisory
+        const tips = [];
+        if (Math.max(friRain, satRain) >= 40) tips.push(`Umbrella recommended (${Math.max(friRain, satRain)}% chance of rain)`);
+        else tips.push("Dry conditions expected for walking to shul");
+        if (satHigh >= 85) tips.push(`Warm afternoon (feels like ${satFeelsHigh}°F)`);
+        else if (friLow <= 45) tips.push(`Chilly Friday night (low ${friLow}°F)`);
+        if (satWind >= 18) tips.push(`Breezy (${satWind} mph winds)`);
+        document.getElementById("shabbatSummaryBanner").textContent = "💡 Walk Advisory: " + tips.join(" • ");
+
+        // Build Hourly Strip across Friday Evening & Saturday
+        const stripSlots = [
+          { label: "Fri 6 PM", data: getHourSlot(`${friDateStr}T18:00`) },
+          { label: "Fri 9 PM", data: getHourSlot(`${friDateStr}T21:00`) },
+          { label: "Sat 9 AM", data: satMorn },
+          { label: "Sat 12 PM", data: getHourSlot(`${satDateStr}T12:00`) },
+          { label: "Sat 3 PM", data: getHourSlot(`${satDateStr}T15:00`) },
+          { label: "Sat 6 PM", data: getHourSlot(`${satDateStr}T18:00`) },
+          { label: "Sat 9 PM", data: getHourSlot(`${satDateStr}T21:00`) }
+        ];
+
+        const stripEl = document.getElementById("hourlyStrip");
+        stripEl.innerHTML = stripSlots.map(s => {
+          if (!s.data) return "";
+          return `
+            <div class="hour-pill">
+              <div class="h-time">${s.label}</div>
+              <div class="h-temp">${s.data.temp}°F</div>
+              <div class="meta" style="font-size:0.72rem;">${s.data.cond}</div>
+              <div class="h-rain">💧 ${s.data.rainProb}%</div>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("locationTitle").textContent = displayName;
+        document.getElementById("parshaLabel").textContent = parshaStr;
+        document.getElementById("offsetDesc").textContent = `Candle Lighting (${offset} min before sunset)`;
+        document.getElementById("candleTime").textContent = candleStr;
+        document.getElementById("havdalahTime").textContent = `Havdalah: ${havdalahStr}`;
+
+        resultsCard.style.display = "block";
+        statusMsg.textContent = `Updated for ${displayName} (${tzId}).`;
+
+        currentSummary =
+          `Candle lighting in ${displayName} (${offset}m before sunset): ${candleStr} | Havdalah: ${havdalahStr}.
+` +
+          `Fri Evening: ${friEve ? friEve.temp + "°F, " + friEve.cond : friCond} (Low ${friLow}°F).
+` +
+          `Shabbat Day: ${satCond}, High ${satHigh}°F (Feels ${satFeelsHigh}°F) / Low ${satLow}°F, ${satRain}% rain, Wind ${satWind} mph ${satWindDir}.`;
+      } catch (err) {
+        statusMsg.textContent = "Error fetching Shabbat data: " + err.message;
+      }
+    }
+
+    document.getElementById("gpsBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        statusMsg.textContent = "Geolocation is not supported by your browser.";
+        return;
+      }
+      statusMsg.textContent = "Requesting GPS coordinates...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          let label = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+          try {
+            const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const revData = await revRes.json();
+            const addr = revData.address || {};
+            const city = addr.city || addr.town || addr.village || addr.county;
+            const state = addr.state;
+            if (city && state) label = `${city}, ${state}`;
+            else if (city) label = city;
+          } catch (_) {}
+          fetchShabbatData(latitude, longitude, label);
+        },
+        (err) => {
+          statusMsg.textContent = "GPS access denied or unavailable: " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    document.getElementById("searchBtn").addEventListener("click", async () => {
+      const q = document.getElementById("cityInput").value.trim();
+      if (!q) return;
+      statusMsg.textContent = `Searching for "${q}"...`;
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=en&format=json`);
+        const geoData = await geoRes.json();
+        if (!geoData.results || geoData.results.length === 0) {
+          statusMsg.textContent = `No location found for "${q}".`;
+          return;
+        }
+        const place = geoData.results[0];
+        const name = [place.name, place.admin1, place.country_code].filter(Boolean).join(", ");
+        fetchShabbatData(place.latitude, place.longitude, name);
+      } catch (err) {
+        statusMsg.textContent = "Search failed: " + err.message;
+      }
+    });
+
+    document.getElementById("offsetSelect").addEventListener("change", () => {
+      if (currentCoords) {
+        fetchShabbatData(currentCoords.lat, currentCoords.lon, currentCoords.displayName);
+      }
+    });
+
+    function triggerNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, { body });
+      } else {
+        alert(`${title}\n\n${body}`);
+      }
+    }
+
+    document.getElementById("enableNotifBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) {
+        document.getElementById("notifStatus").textContent = "Browser notifications not supported.";
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      document.getElementById("notifStatus").textContent =
+        perm === "granted"
+          ? "Notifications: Enabled! Checking every minute for Friday 2:00 PM."
+          : "Notifications: Permission denied.";
+    });
+
+    document.getElementById("testNotifBtn").addEventListener("click", () => {
+      const body = currentSummary || "Click 'Use My Phone GPS' or enter a city first to load your local candle-lighting time and weather.";
+      triggerNotification("🕯️ Shabbat Shalom — Candle Lighting & Weather", body);
+    });
+
+    setInterval(() => {
+      const now = new Date();
+      if (now.getDay() === 5 && now.getHours() === 14 && now.getMinutes() === 0 && !alertTriggeredToday) {
+        alertTriggeredToday = true;
+        document.getElementById("gpsBtn").click();
+        setTimeout(() => {
+          if (currentSummary) {
+            triggerNotification("🕯️ Shabbat Shalom — Candle Lighting & Weather", currentSummary);
+          }
+        }, 4000);
+      }
+      if (now.getHours() !== 14) {
+        alertTriggeredToday = false;
+      }
+    }, 30000);
+  </script>
+</body>
+</html>
