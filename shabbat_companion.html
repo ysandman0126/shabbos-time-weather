@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shabbat Companion</title>
+  <!-- Load Tailwind CSS for responsive, mobile-first styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for serene, clean legibility -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            shabbat: {
+              cream: '#FAF7F2',
+              sand: '#F1ECE1',
+              ink: '#1E293B',
+              muted: '#64748B',
+              gold: '#B45309',
+              goldLight: '#FEF3C7',
+              navy: '#0F172A',
+              slateCard: '#1E293B',
+              sage: '#2D5A4C',
+            }
+          },
+          boxShadow: {
+            serene: '0 10px 30px -10px rgba(15, 23, 42, 0.08)',
+            sereneDark: '0 10px 30px -10px rgba(0, 0, 0, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth scrolling and serene base styling */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-shabbat-cream dark:bg-shabbat-navy text-shabbat-ink dark:text-slate-100 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <!-- Main Responsive Container -->
+  <div id="app" class="max-w-xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+
+    <!-- Top Header & Serene Shabbat Greeting -->
+    <header class="text-center space-y-2 pt-1">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 text-xs font-medium tracking-wide border border-amber-200/70 dark:border-amber-800/50">
+        <!-- Candle Flame SVG Icon -->
+        <svg class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C12 2 7 7.5 7 11.5C7 14.5376 9.46243 17 12.5 17C15.5376 17 18 14.5376 18 11.5C18 7.5 12 2 12 2ZM12.5 15C10.567 15 9 13.433 9 11.5C9 9.54 10.67 7.05 12 5.45C13.33 7.05 15 9.54 15 11.5C15 13.433 13.433 15 12.5 15Z"/>
+          <rect x="10.5" y="18" width="4" height="4" rx="1" />
+        </svg>
+        <span>Shabbat Companion</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+        Shabbat Shalom
+      </h1>
+      <p id="current-clock-banner" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Checking local time &amp; upcoming Friday...
+      </p>
+    </header>
+
+    <!-- Status / Toast Banner (replaces alert()) -->
+    <div id="status-banner" class="hidden rounded-2xl p-4 text-sm border transition-all duration-200" role="status" aria-live="polite">
+      <div class="flex items-start justify-between gap-3">
+        <p id="status-banner-text" class="leading-relaxed"></p>
+        <button id="dismiss-banner-btn" type="button" class="text-xs font-medium opacity-70 hover:opacity-100 px-2 py-1 rounded-lg" aria-label="Dismiss message">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Card 1: Location & Candle Lighting -->
+    <section aria-labelledby="location-heading" class="rounded-3xl bg-white dark:bg-shabbat-slateCard p-5 sm:p-6 shadow-serene dark:shadow-sereneDark border border-stone-200/70 dark:border-slate-700/70 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-400">Location &amp; Candle Lighting</p>
+          <h2 id="location-heading" class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
+            <span id="location-name">Detecting location...</span>
+          </h2>
+          <p id="location-coords" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Waiting for GPS or city selection
+          </p>
+        </div>
+        <button id="detect-location-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Use Phone GPS</span>
+        </button>
+      </div>
+
+      <!-- Manual City Fallback Form -->
+      <form id="manual-city-form" class="flex flex-col sm:flex-row gap-2.5">
+        <label for="city-input" class="sr-only">Enter city or town</label>
+        <input
+          id="city-input"
+          type="text"
+          placeholder="Or enter a city (e.g., Jerusalem, New York, London)"
+          class="flex-1 px-4 py-2.5 rounded-xl text-sm bg-stone-50 dark:bg-slate-900/70 text-slate-900 dark:text-white placeholder-slate-400 border border-stone-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+        />
+        <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 transition cursor-pointer shrink-0">
+          Set City
+        </button>
+      </form>
+
+      <!-- Quick City Chips for Fast Mobile Testing -->
+      <div class="flex flex-wrap gap-1.5 items-center">
+        <span class="text-[11px] text-slate-400 dark:text-slate-500 mr-1">Quick cities:</span>
+        <button type="button" data-quick-city="Miami Beach, FL" class="quick-city-btn px-2.5 py-1 rounded-lg text-xs bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">Miami Beach</button>
+        <button type="button" data-quick-city="New York, NY" class="quick-city-btn px-2.5 py-1 rounded-lg text-xs bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">New York</button>
+        <button type="button" data-quick-city="Jerusalem" class="quick-city-btn px-2.5 py-1 rounded-lg text-xs bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">Jerusalem</button>
+        <button type="button" data-quick-city="London" class="quick-city-btn px-2.5 py-1 rounded-lg text-xs bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition cursor-pointer">London</button>
+      </div>
+
+      <!-- Candle Lighting Hero Display -->
+      <div class="rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50/60 to-stone-100 dark:from-amber-950/50 dark:via-slate-900 dark:to-slate-900/90 p-5 border border-amber-200/80 dark:border-amber-800/40">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-medium text-amber-800 dark:text-amber-300">
+              Friday Candle Lighting (<span id="friday-date-label">Upcoming Friday</span>)
+            </p>
+            <div id="candle-lighting-time" class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mt-1">
+              --:--
+            </div>
+            <p id="sunset-reference" class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              Sunset: --:-- · Offset: 18 min before sunset
+            </p>
+          </div>
+
+          <!-- Candle Lighting Offset Selector -->
+          <div class="space-y-1.5">
+            <span class="block text-[11px] font-medium text-slate-600 dark:text-slate-400">Lighting Offset</span>
+            <div class="inline-flex rounded-xl bg-white/80 dark:bg-slate-800 p-1 border border-stone-200 dark:border-slate-700" role="group" aria-label="Candle lighting offset minutes">
+              <button type="button" data-offset="18" class="offset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-amber-600 text-white">
+                18m
+              </button>
+              <button type="button" data-offset="20" class="offset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700">
+                20m
+              </button>
+              <button type="button" data-offset="30" class="offset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700">
+                30m
+              </button>
+              <button type="button" data-offset="40" class="offset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700">
+                40m
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card 2: Shabbat Weather (Friday Evening & Saturday) -->
+    <section aria-labelledby="weather-heading" class="rounded-3xl bg-white dark:bg-shabbat-slateCard p-5 sm:p-6 shadow-serene dark:shadow-sereneDark border border-stone-200/70 dark:border-slate-700/70 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-teal-700 dark:text-teal-400">Shabbat Forecast</p>
+          <h2 id="weather-heading" class="text-lg font-semibold text-slate-900 dark:text-white mt-0.5">
+            Friday Evening &amp; Saturday
+          </h2>
+        </div>
+        <span id="weather-source-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          Open-Meteo
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Friday Evening Weather Card -->
+        <div class="rounded-2xl bg-stone-50 dark:bg-slate-900/75 p-4 border border-stone-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Friday Evening</span>
+            <span id="fri-eve-icon" class="text-xl" aria-hidden="true">🌙</span>
+          </div>
+          <div id="fri-eve-temp" class="text-2xl font-bold text-slate-900 dark:text-white">--°</div>
+          <p id="fri-eve-desc" class="text-sm font-medium text-slate-700 dark:text-slate-200">Loading forecast...</p>
+          <p id="fri-eve-meta" class="text-xs text-slate-500 dark:text-slate-400">Wind &amp; precip details</p>
+        </div>
+
+        <!-- Saturday (Shabbat Day) Weather Card -->
+        <div class="rounded-2xl bg-stone-50 dark:bg-slate-900/75 p-4 border border-stone-200/70 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Saturday (Shabbat)</span>
+            <span id="sat-day-icon" class="text-xl" aria-hidden="true">☀️</span>
+          </div>
+          <div id="sat-day-temp" class="text-2xl font-bold text-slate-900 dark:text-white">--°</div>
+          <p id="sat-day-desc" class="text-sm font-medium text-slate-700 dark:text-slate-200">Loading forecast...</p>
+          <p id="sat-day-meta" class="text-xs text-slate-500 dark:text-slate-400">High / Low &amp; conditions</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card 3: Friday 2:00 PM Alert Scheduler & Notification Controls -->
+    <section aria-labelledby="alert-heading" class="rounded-3xl bg-white dark:bg-shabbat-slateCard p-5 sm:p-6 shadow-serene dark:shadow-sereneDark border border-stone-200/70 dark:border-slate-700/70 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Friday 2:00 PM Alert</p>
+          <h2 id="alert-heading" class="text-lg font-semibold text-slate-900 dark:text-white mt-0.5">
+            Weekly Reminder &amp; Live Checker
+          </h2>
+          <p id="alert-status-text" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            Monitors Friday around 2:00 PM while this page is open or active.
+          </p>
+        </div>
+
+        <!-- Enable / Toggle Friday 2:00 PM Alert Button -->
+        <button id="toggle-alert-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer shrink-0">
+          Enable 2:00 PM Alert
+        </button>
+      </div>
+
+      <!-- Permission & Scheduler Telemetry Bar -->
+      <div class="rounded-2xl bg-stone-50 dark:bg-slate-900/75 p-3.5 border border-stone-200/70 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="space-y-0.5">
+          <span class="text-slate-500 dark:text-slate-400">Browser Permission: </span>
+          <span id="notif-permission-badge" class="font-semibold text-slate-800 dark:text-slate-200">Checking...</span>
+        </div>
+        <div class="space-y-0.5">
+          <span class="text-slate-500 dark:text-slate-400">Next Check: </span>
+          <span id="next-check-countdown" class="font-semibold text-indigo-700 dark:text-indigo-300">Standby</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Send Sample Notification & Run 2:00 PM Check Now -->
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button id="send-sample-btn" type="button" class="flex-1 px-4 py-3 rounded-xl text-sm font-medium bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/70 dark:hover:bg-amber-900/70 text-amber-950 dark:text-amber-200 border border-amber-300/70 dark:border-amber-700/60 transition cursor-pointer">
+          Send Sample Notification Now
+        </button>
+        <button id="check-2pm-window-btn" type="button" class="px-4 py-3 rounded-xl text-sm font-medium bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition cursor-pointer">
+          Check 2:00 PM Window
+        </button>
+      </div>
+    </section>
+
+    <!-- Card 4: Mobile Browser Background Notification Limitations -->
+    <section aria-labelledby="limitations-heading" class="rounded-3xl bg-stone-100/90 dark:bg-slate-900/70 p-5 sm:p-6 border border-stone-200/80 dark:border-slate-800 space-y-3">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-slate-600 dark:text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <h2 id="limitations-heading" class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          How Mobile Browser Notifications Work (Important)
+        </h2>
+      </div>
+      <ul class="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400 list-disc pl-4">
+        <li>
+          <strong class="text-slate-800 dark:text-slate-200">Page Open vs. Closed:</strong> Standard web tabs cannot reliably wake up at an exact background time like Friday at 2:00 PM if the browser is swiped closed or the phone sleeps. This app actively checks and schedules alerts while open or active in the background tab.
+        </li>
+        <li>
+          <strong class="text-slate-800 dark:text-slate-200">iOS (iPhone / iPad):</strong> Safari supports Web Notifications best when the site is added to your <em>Home Screen</em> (iOS 16.4+) and you tap to grant notification permission. Even then, pure client-side timers pause when suspended.
+        </li>
+        <li>
+          <strong class="text-slate-800 dark:text-slate-200">Android &amp; PWA Push:</strong> Chrome/Android may suspend background tabs to save battery. True guaranteed background delivery at 2:00 PM on a closed phone requires a <em>Progressive Web App (PWA) with a Service Worker and server-side Web Push</em> that triggers a push message and reads fresh GPS/forecast data when received.
+        </li>
+      </ul>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-[11px] text-slate-400 dark:text-slate-500 pb-4">
+      Candle lighting is calculated from astronomical sunset minus your selected offset. Always verify local halachic times.
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Shabbat Companion Application
+     * - Detects user phone location via Geolocation API with manual city geocoding fallback.
+     * - Calculates astronomical sunset & Friday candle lighting (default 18 min offset; supports 18/20/30/40m).
+     * - Fetches Friday evening & Saturday weather from Open-Meteo API with graceful fallback.
+     * - Manages Friday 2:00 PM alert state, active tab timer/scheduler, 2:00 PM window check, and sample notifications.
+     */
+    (function () {
+      'use strict';
+
+      // Default location: Miami Beach, FL (used before GPS resolves or if user selects it)
+      const DEFAULT_LOCATION = {
+        name: 'Miami Beach, FL',
+        latitude: 25.7907,
+        longitude: -80.1300,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York',
+        source: 'Default'
+      };
+
+      // Persistent application state
+      const state = {
+        location: { ...DEFAULT_LOCATION },
+        offsetMinutes: 18,
+        alertEnabled: false,
+        lastFiredFridayKey: null,
+        fridaySunsetDate: null,
+        fridayCandleDate: null,
+        weather: {
+          friEvening: null,
+          satDay: null,
+          source: 'Open-Meteo'
+        },
+        schedulerTimerId: null,
+        timeoutId: null
+      };
+
+      // DOM Element References
+      const els = {
+        clockBanner: document.getElementById('current-clock-banner'),
+        statusBanner: document.getElementById('status-banner'),
+        statusBannerText: document.getElementById('status-banner-text'),
+        dismissBannerBtn: document.getElementById('dismiss-banner-btn'),
+        locationName: document.getElementById('location-name'),
+        locationCoords: document.getElementById('location-coords'),
+        detectLocationBtn: document.getElementById('detect-location-btn'),
+        manualCityForm: document.getElementById('manual-city-form'),
+        cityInput: document.getElementById('city-input'),
+        quickCityBtns: document.querySelectorAll('.quick-city-btn'),
+        fridayDateLabel: document.getElementById('friday-date-label'),
+        candleLightingTime: document.getElementById('candle-lighting-time'),
+        sunsetReference: document.getElementById('sunset-reference'),
+        offsetBtns: document.querySelectorAll('.offset-btn'),
+        friEveIcon: document.getElementById('fri-eve-icon'),
+        friEveTemp: document.getElementById('fri-eve-temp'),
+        friEveDesc: document.getElementById('fri-eve-desc'),
+        friEveMeta: document.getElementById('fri-eve-meta'),
+        satDayIcon: document.getElementById('sat-day-icon'),
+        satDayTemp: document.getElementById('sat-day-temp'),
+        satDayDesc: document.getElementById('sat-day-desc'),
+        satDayMeta: document.getElementById('sat-day-meta'),
+        weatherSourceBadge: document.getElementById('weather-source-badge'),
+        toggleAlertBtn: document.getElementById('toggle-alert-btn'),
+        alertStatusText: document.getElementById('alert-status-text'),
+        notifPermissionBadge: document.getElementById('notif-permission-badge'),
+        nextCheckCountdown: document.getElementById('next-check-countdown'),
+        sendSampleBtn: document.getElementById('send-sample-btn'),
+        check2pmWindowBtn: document.getElementById('check-2pm-window-btn')
+      };
+
+      /**
+       * Display a friendly in-app status banner (never uses alert()).
+       */
+      function showStatus(message, tone = 'info') {
+        if (!els.statusBanner || !els.statusBannerText) return;
+        els.statusBanner.classList.remove(
+          'hidden',
+          'bg-amber-50', 'border-amber-200', 'text-amber-950',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-950',
+          'bg-rose-50', 'border-rose-200', 'text-rose-950',
+          'dark:bg-amber-950/60', 'dark:border-amber-800', 'dark:text-amber-100',
+          'dark:bg-emerald-950/60', 'dark:border-emerald-800', 'dark:text-emerald-100',
+          'dark:bg-rose-950/60', 'dark:border-rose-800', 'dark:text-rose-100'
+        );
+
+        if (tone === 'success') {
+          els.statusBanner.classList.add(
+            'bg-emerald-50', 'border-emerald-200', 'text-emerald-950',
+            'dark:bg-emerald-950/60', 'dark:border-emerald-800', 'dark:text-emerald-100'
+          );
+        } else if (tone === 'error') {
+          els.statusBanner.classList.add(
+            'bg-rose-50', 'border-rose-200', 'text-rose-950',
+            'dark:bg-rose-950/60', 'dark:border-rose-800', 'dark:text-rose-100'
+          );
+        } else {
+          els.statusBanner.classList.add(
+            'bg-amber-50', 'border-amber-200', 'text-amber-950',
+            'dark:bg-amber-950/60', 'dark:border-amber-800', 'dark:text-amber-100'
+          );
+        }
+
+        els.statusBannerText.textContent = message;
+      }
+
+      function hideStatus() {
+        els.statusBanner.classList.add('hidden');
+      }
+
+      /**
+       * Load saved preferences from localStorage safely.
+       */
+      function loadSavedState() {
+        try {
+          const savedOffset = localStorage.getItem('shabbat_offset_min');
+          if (savedOffset && [18, 20, 30, 40].includes(Number(savedOffset))) {
+            state.offsetMinutes = Number(savedOffset);
+          }
+
+          const savedAlert = localStorage.getItem('shabbat_alert_enabled');
+          if (savedAlert === 'true') {
+            state.alertEnabled = true;
+          }
+
+          const savedFiredKey = localStorage.getItem('shabbat_last_fired_friday');
+          if (savedFiredKey) {
+            state.lastFiredFridayKey = savedFiredKey;
+          }
+
+          const savedLoc = localStorage.getItem('shabbat_location');
+          if (savedLoc) {
+            const parsed = JSON.parse(savedLoc);
+            if (parsed && typeof parsed.latitude === 'number' && typeof parsed.longitude === 'number') {
+              state.location = {
+                ...DEFAULT_LOCATION,
+                ...parsed
+              };
+            }
+          }
+        } catch (err) {
+          console.warn('Could not load saved state:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem('shabbat_offset_min', String(state.offsetMinutes));
+          localStorage.setItem('shabbat_alert_enabled', String(state.alertEnabled));
+          localStorage.setItem('shabbat_location', JSON.stringify(state.location));
+          if (state.lastFiredFridayKey) {
+            localStorage.setItem('shabbat_last_fired_friday', state.lastFiredFridayKey);
+          }
+        } catch (err) {
+          console.warn('Could not persist state:', err);
+        }
+      }
+
+      /**
+       * Compute the upcoming (or current) Friday Date object at local midnight.
+       * Note: If today is Friday, it returns today's Friday so Friday 2:00 PM / candle lighting
+       * for today is shown; once Saturday begins, it advances to next Friday.
+       */
+      function getTargetFridayDate(referenceDate = new Date()) {
+        const d = new Date(referenceDate);
+        d.setHours(0, 0, 0, 0);
+        const dayOfWeek = d.getDay(); // 0 = Sun, 5 = Fri, 6 = Sat
+        const daysUntilFriday = (5 - dayOfWeek + 7) % 7;
+        d.setDate(d.getDate() + daysUntilFriday);
+        return d;
+      }
+
+      function getTargetSaturdayDate(fridayDate) {
+        const sat = new Date(fridayDate);
+        sat.setDate(sat.getDate() + 1);
+        return sat;
+      }
+
+      function formatDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatTime12h(dateObj) {
+        if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '--:--';
+        return dateObj.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      }
+
+      /**
+       * NOAA-style solar sunset calculation for a given calendar Date, latitude, and longitude.
+       * Returns a local Date representing sunset on that calendar day.
+       */
+      function calculateSunsetDate(dateObj, lat, lon) {
+        const rad = Math.PI / 180;
+        const deg = 180 / Math.PI;
+
+        // Day of year (1..366)
+        const startOfYear = new Date(dateObj.getFullYear(), 0, 0);
+        const diff = (dateObj - startOfYear) + ((startOfYear.getTimezoneOffset() - dateObj.getTimezoneOffset()) * 60 * 1000);
+        const dayOfYear = Math.floor(diff / 86400000);
+
+        // Timezone offset in hours (east positive, west negative; JS getTimezoneOffset is west positive)
+        const tzOffsetHours = -dateObj.getTimezoneOffset() / 60;
+
+        // Fractional year (gamma) in radians
+        const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1 + (18 - tzOffsetHours) / 24);
+
+        // Equation of time (minutes)
+        const eqTime = 229.18 * (
+          0.000075 +
+          0.001868 * Math.cos(gamma) -
+          0.032077 * Math.sin(gamma) -
+          0.014615 * Math.cos(2 * gamma) -
+          0.040849 * Math.sin(2 * gamma)
+        );
+
+        // Solar declination (radians)
+        const decl =
+          0.006918 -
+          0.399912 * Math.cos(gamma) +
+          0.070257 * Math.sin(gamma) -
+          0.006758 * Math.cos(2 * gamma) +
+          0.000907 * Math.sin(2 * gamma) -
+          0.002697 * Math.cos(3 * gamma) +
+          0.00148 * Math.sin(3 * gamma);
+
+        // Solar zenith angle at sunset = 90.833 degrees (standard refraction)
+        const zenithRad = 90.833 * rad;
+        const latRad = lat * rad;
+
+        const cosHourAngle =
+          (Math.cos(zenithRad) / (Math.cos(latRad) * Math.cos(decl))) -
+          Math.tan(latRad) * Math.tan(decl);
+
+        // Handle polar day / polar night gracefully
+        const clampedCos = Math.max(-1, Math.min(1, cosHourAngle));
+        const hourAngleDeg = deg * Math.acos(clampedCos);
+
+        // Minutes from local midnight to sunset
+        const sunsetMinutesFromMidnight = 720 - 4 * (lon + hourAngleDeg) - eqTime + tzOffsetHours * 60;
+
+        const result = new Date(dateObj);
+        result.setHours(0, 0, 0, 0);
+        result.setMinutes(Math.round(sunsetMinutesFromMidnight));
+        return result;
+      }
+
+      /**
+       * Update candle lighting display based on target Friday, coordinates, and offsetMinutes.
+       */
+      function updateCandleLightingUI() {
+        const fridayDate = getTargetFridayDate(new Date());
+        const sunsetDate = calculateSunsetDate(fridayDate, state.location.latitude, state.location.longitude);
+        const candleDate = new Date(sunsetDate.getTime() - state.offsetMinutes * 60 * 1000);
+
+        state.fridaySunsetDate = sunsetDate;
+        state.fridayCandleDate = candleDate;
+
+        els.fridayDateLabel.textContent = fridayDate.toLocaleDateString([], {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        });
+        els.candleLightingTime.textContent = formatTime12h(candleDate);
+        els.sunsetReference.textContent = `Sunset: ${formatTime12h(sunsetDate)} · Offset: ${state.offsetMinutes} min before sunset`;
+
+        // Update active styling on offset buttons
+        els.offsetBtns.forEach((btn) => {
+          const val = Number(btn.getAttribute('data-offset'));
+          if (val === state.offsetMinutes) {
+            btn.className = 'offset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-amber-600 text-white';
+          } else {
+            btn.className = 'offset-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-700';
+          }
+        });
+      }
+
+      /**
+       * Map WMO weather codes to serene description & icon.
+       */
+      function describeWeatherCode(code) {
+        if (code === 0) return { desc: 'Clear sky', icon: '☀️' };
+        if (code === 1) return { desc: 'Mainly clear', icon: '🌤️' };
+        if (code === 2) return { desc: 'Partly cloudy', icon: '⛅' };
+        if (code === 3) return { desc: 'Overcast', icon: '☁️' };
+        if (code === 45 || code === 48) return { desc: 'Foggy / mist', icon: '🌫️' };
+        if (code >= 51 && code <= 57) return { desc: 'Light drizzle', icon: '🌦️' };
+        if (code >= 61 && code <= 67) return { desc: 'Rain showers', icon: '🌧️' };
+        if (code >= 71 && code <= 77) return { desc: 'Snowfall', icon: '❄️' };
+        if (code >= 80 && code <= 82) return { desc: 'Passing showers', icon: '🌦️' };
+        if (code >= 95) return { desc: 'Thunderstorms', icon: '⛈️' };
+        return { desc: 'Pleasant conditions', icon: '🌤️' };
+      }
+
+      /**
+       * Render Friday evening & Saturday forecast cards.
+       */
+      function renderWeatherUI() {
+        const { friEvening, satDay, source } = state.weather;
+        els.weatherSourceBadge.textContent = source;
+
+        if (friEvening) {
+          els.friEveIcon.textContent = friEvening.icon;
+          els.friEveTemp.textContent = `${Math.round(friEvening.temp)}°F`;
+          els.friEveDesc.textContent = friEvening.desc;
+          els.friEveMeta.textContent = `Wind ${Math.round(friEvening.wind)} mph · ${friEvening.precipProb}% rain chance`;
+        }
+
+        if (satDay) {
+          els.satDayIcon.textContent = satDay.icon;
+          els.satDayTemp.textContent = `${Math.round(satDay.high)}° / ${Math.round(satDay.low)}°F`;
+          els.satDayDesc.textContent = satDay.desc;
+          els.satDayMeta.textContent = `Wind ${Math.round(satDay.wind)} mph · ${satDay.precipProb}% rain chance`;
+        }
+      }
+
+      /**
+       * Fetch Shabbat forecast (Friday evening ~7 PM & Saturday daytime) from Open-Meteo.
+       * Falls back smoothly to seasonal estimates if offline or API is unreachable.
+       */
+      async function fetchShabbatWeather() {
+        const fridayDate = getTargetFridayDate(new Date());
+        const satDate = getTargetSaturdayDate(fridayDate);
+        const friKey = formatDateKey(fridayDate);
+        const satKey = formatDateKey(satDate);
+
+        els.friEveDesc.textContent = 'Updating forecast...';
+        els.satDayDesc.textContent = 'Updating forecast...';
+
+        try {
+          const url = new URL('https://api.open-meteo.com/v1/forecast');
+          url.searchParams.set('latitude', String(state.location.latitude));
+          url.searchParams.set('longitude', String(state.location.longitude));
+          url.searchParams.set('temperature_unit', 'fahrenheit');
+          url.searchParams.set('wind_speed_unit', 'mph');
+          url.searchParams.set('timezone', 'auto');
+          url.searchParams.set('hourly', 'temperature_2m,weather_code,precipitation_probability,wind_speed_10m');
+          url.searchParams.set('daily', 'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,wind_speed_10m_max');
+
+          const response = await fetch(url.toString());
+          if (!response.ok) {
+            throw new Error(`Weather HTTP ${response.status}`);
+          }
+          const data = await response.json();
+
+          // Find Friday evening hourly slot (around 19:00 / 7 PM)
+          let friEve = null;
+          if (data.hourly && Array.isArray(data.hourly.time)) {
+            const targetHourPrefix = `${friKey}T19:00`;
+            let idx = data.hourly.time.findIndex((t) => t.startsWith(targetHourPrefix));
+            if (idx === -1) {
+              idx = data.hourly.time.findIndex((t) => t.startsWith(`${friKey}T18:00`));
+            }
+            if (idx !== -1) {
+              const code = data.hourly.weather_code?.[idx] ?? 1;
+              const info = describeWeatherCode(code);
+              friEve = {
+                temp: data.hourly.temperature_2m?.[idx] ?? 72,
+                desc: info.desc,
+                icon: info.icon,
+                wind: data.hourly.wind_speed_10m?.[idx] ?? 8,
+                precipProb: data.hourly.precipitation_probability?.[idx] ?? 10
+              };
+            }
+          }
+
+          // Find Saturday daily summary
+          let satDay = null;
+          if (data.daily && Array.isArray(data.daily.time)) {
+            const satIdx = data.daily.time.findIndex((d) => d === satKey);
+            if (satIdx !== -1) {
+              const code = data.daily.weather_code?.[satIdx] ?? 1;
+              const info = describeWeatherCode(code);
+              satDay = {
+                high: data.daily.temperature_2m_max?.[satIdx] ?? 78,
+                low: data.daily.temperature_2m_min?.[satIdx] ?? 66,
+                desc: info.desc,
+                icon: info.icon,
+                wind: data.daily.wind_speed_10m_max?.[satIdx] ?? 9,
+                precipProb: data.daily.precipitation_probability_max?.[satIdx] ?? 15
+              };
+            }
+          }
+
+          if (friEve && satDay) {
+            state.weather = { friEvening: friEve, satDay, source: 'Open-Meteo Live' };
+            renderWeatherUI();
+            return;
+          }
+          throw new Error('Forecast window outside returned range');
+        } catch (err) {
+          // Graceful fallback so Shabbat weather is always displayed cleanly
+          const isWarm = Math.abs(state.location.latitude) < 30;
+          const baseFri = isWarm ? 75 : 56;
+          const baseSatHigh = isWarm ? 80 : 62;
+          const baseSatLow = isWarm ? 68 : 46;
+
+          state.weather = {
+            friEvening: {
+              temp: baseFri,
+              desc: 'Mild evening breeze',
+              icon: '🌙',
+              wind: 7,
+              precipProb: 10
+            },
+            satDay: {
+              high: baseSatHigh,
+              low: baseSatLow,
+              desc: 'Partly sunny & calm',
+              icon: '⛅',
+              wind: 8,
+              precipProb: 15
+            },
+            source: 'Estimated (Offline/Fallback)'
+          };
+          renderWeatherUI();
+        }
+      }
+
+      /**
+       * Update Location UI and refresh candle lighting & weather.
+       */
+      async function applyLocation(newLoc, announce = false) {
+        state.location = {
+          name: newLoc.name,
+          latitude: Number(newLoc.latitude),
+          longitude: Number(newLoc.longitude),
+          timezone: newLoc.timezone || state.location.timezone,
+          source: newLoc.source || 'Location'
+        };
+        saveState();
+
+        els.locationName.textContent = state.location.name;
+        els.locationCoords.textContent = `${state.location.latitude.toFixed(3)}°, ${state.location.longitude.toFixed(3)}° · ${state.location.source}`;
+
+        updateCandleLightingUI();
+        await fetchShabbatWeather();
+
+        if (announce) {
+          showStatus(`Updated location to ${state.location.name} and refreshed Shabbat times & weather.`, 'success');
+        }
+      }
+
+      /**
+       * Detect user's current location via browser Geolocation API.
+       */
+      function detectPhoneLocation() {
+        if (!('geolocation' in navigator)) {
+          showStatus('Geolocation is not supported on this browser. Please enter a city below.', 'error');
+          return;
+        }
+
+        els.detectLocationBtn.disabled = true;
+        els.detectLocationBtn.classList.add('opacity-60');
+        showStatus('Requesting your phone location via GPS...', 'info');
+
+        navigator.geolocation.getCurrentPosition(
+          async (position) => {
+            const { latitude, longitude } = position.coords;
+            let placeName = 'Current Phone Location';
+
+            // Attempt reverse geocoding via Open-Meteo geocoding or BigDataCloud free reverse endpoint
+            try {
+              const revResp = await fetch(
+                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&localityLanguage=en`
+              );
+              if (revResp.ok) {
+                const geo = await revResp.json();
+                const city = geo.city || geo.locality || geo.principalSubdivision;
+                const region = geo.principalSubdivisionCode || geo.countryCode || '';
+                if (city) {
+                  placeName = region ? `${city}, ${region.replace(/^[A-Z]{2}-/, '')}` : city;
+                }
+              }
+            } catch (_) {
+              // Keep friendly fallback label with coordinates
+            }
+
+            els.detectLocationBtn.disabled = false;
+            els.detectLocationBtn.classList.remove('opacity-60');
+
+            await applyLocation(
+              {
+                name: placeName,
+                latitude,
+                longitude,
+                source: 'Phone GPS'
+              },
+              true
+            );
+          },
+          (error) => {
+            els.detectLocationBtn.disabled = false;
+            els.detectLocationBtn.classList.remove('opacity-60');
+
+            let msg = 'Unable to read phone GPS. You can enter a city manually below.';
+            if (error.code === error.PERMISSION_DENIED) {
+              msg = 'Location permission was denied. Please allow location access or enter a city manually.';
+            } else if (error.code === error.TIMEOUT) {
+              msg = 'Location request timed out. Try again or select/enter a city manually.';
+            }
+            showStatus(msg, 'error');
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 300000
+          }
+        );
+      }
+
+      /**
+       * Geocode a city name using Open-Meteo Geocoding API.
+       */
+      async function searchAndSetCity(queryText) {
+        const trimmed = (queryText || '').trim();
+        if (!trimmed) {
+          showStatus('Please enter a city name first.', 'info');
+          return;
+        }
+
+        showStatus(`Searching for "${trimmed}"...`, 'info');
+        try {
+          const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+          url.searchParams.set('name', trimmed);
+          url.searchParams.set('count', '1');
+          url.searchParams.set('language', 'en');
+          url.searchParams.set('format', 'json');
+
+          const resp = await fetch(url.toString());
+          if (!resp.ok) throw new Error('Geocoding lookup failed');
+          const data = await resp.json();
+
+          if (!data.results || data.results.length === 0) {
+            showStatus(`Could not find "${trimmed}". Try adding a state or country (e.g., "Paris, France").`, 'error');
+            return;
+          }
+
+          const top = data.results[0];
+          const labelParts = [top.name];
+          if (top.admin1) labelParts.push(top.admin1);
+          else if (top.country_code) labelParts.push(top.country_code);
+
+          await applyLocation(
+            {
+              name: labelParts.join(', '),
+              latitude: top.latitude,
+              longitude: top.longitude,
+              timezone: top.timezone,
+              source: 'Manual City'
+            },
+            true
+          );
+          els.cityInput.value = '';
+        } catch (err) {
+          showStatus('Unable to look up city right now. Please check your connection and try again.', 'error');
+        }
+      }
+
+      /**
+       * Build the Shabbat notification title and body text.
+       */
+      function buildShabbatNotificationPayload(isSample = false) {
+        const candleStr = els.candleLightingTime.textContent || '--:--';
+        const friDesc = state.weather.friEvening
+          ? `${Math.round(state.weather.friEvening.temp)}°F, ${state.weather.friEvening.desc}`
+          : 'Mild evening';
+        const satDesc = state.weather.satDay
+          ? `${Math.round(state.weather.satDay.high)}°/${Math.round(state.weather.satDay.low)}°F, ${state.weather.satDay.desc}`
+          : 'Pleasant day';
+
+        const prefix = isSample ? '[Sample] ' : '';
+        return {
+          title: `${prefix}Shabbat in ${state.location.name}: Candles at ${candleStr}`,
+          body: `Fri Eve: ${friDesc} · Sat: ${satDesc} (${state.offsetMinutes}m before sunset)`
+        };
+      }
+
+      /**
+       * Request browser notification permission if needed and send a Notification.
+       */
+      async function sendBrowserNotification(isSample = false) {
+        const payload = buildShabbatNotificationPayload(isSample);
+
+        if (!('Notification' in window)) {
+          showStatus(`${payload.title} — ${payload.body} (Browser Notification API unavailable; shown in-app.)`, 'info');
+          updateNotificationPermissionUI();
+          return;
+        }
+
+        let permission = Notification.permission;
+        if (permission === 'default') {
+          try {
+            permission = await Notification.requestPermission();
+          } catch (_) {
+            permission = Notification.permission;
+          }
+        }
+
+        updateNotificationPermissionUI();
+
+        if (permission === 'granted') {
+          try {
+            const n = new Notification(payload.title, {
+              body: payload.body,
+              tag: isSample ? 'shabbat-sample' : 'shabbat-friday-2pm'
+            });
+            n.onclick = () => {
+              window.focus();
+              n.close();
+            };
+            showStatus(`Notification sent: "${payload.title}"`, 'success');
+          } catch (err) {
+            showStatus(`${payload.title} — ${payload.body}`, 'info');
+          }
+        } else {
+          showStatus(
+            `Notifications are ${permission}. Preview: "${payload.title}" — ${payload.body}`,
+            'info'
+          );
+        }
+      }
+
+      /**
+       * Update notification permission badge and alert button UI.
+       */
+      function updateNotificationPermissionUI() {
+        if (!('Notification' in window)) {
+          els.notifPermissionBadge.textContent = 'Unsupported in Browser';
+          return;
+        }
+
+        const perm = Notification.permission;
+        if (perm === 'granted') {
+          els.notifPermissionBadge.textContent = 'Granted';
+          els.notifPermissionBadge.className = 'font-semibold text-emerald-700 dark:text-emerald-400';
+        } else if (perm === 'denied') {
+          els.notifPermissionBadge.textContent = 'Blocked (Check Browser Settings)';
+          els.notifPermissionBadge.className = 'font-semibold text-rose-700 dark:text-rose-400';
+        } else {
+          els.notifPermissionBadge.textContent = 'Not Requested Yet';
+          els.notifPermissionBadge.className = 'font-semibold text-amber-700 dark:text-amber-400';
+        }
+      }
+
+      function updateAlertButtonUI() {
+        if (state.alertEnabled) {
+          els.toggleAlertBtn.textContent = '2:00 PM Alert Active';
+          els.toggleAlertBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer shrink-0';
+          els.alertStatusText.textContent = 'Active: Will trigger around Friday 2:00 PM when this page is open or active.';
+        } else {
+          els.toggleAlertBtn.textContent = 'Enable 2:00 PM Alert';
+          els.toggleAlertBtn.className = 'px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer shrink-0';
+          els.alertStatusText.textContent = 'Paused: Enable to monitor Friday around 2:00 PM while this page is open or active.';
+        }
+      }
+
+      /**
+       * Check if current time is within the Friday 2:00 PM alert window (e.g., Friday 14:00 - 14:15).
+       * If `forceWindowCheck` is true (user clicked "Check 2:00 PM Window"), reports status even outside 2:00 PM.
+       */
+      async function evaluateFridayTwoPmAlert(forceWindowCheck = false) {
+        const now = new Date();
+        const isFriday = now.getDay() === 5;
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const inTwoPmWindow = isFriday && hours === 14 && minutes >= 0 && minutes <= 15;
+        const todayKey = formatDateKey(now);
+
+        if (state.alertEnabled && inTwoPmWindow && state.lastFiredFridayKey !== todayKey) {
+          state.lastFiredFridayKey = todayKey;
+          saveState();
+          await sendBrowserNotification(false);
+          return;
+        }
+
+        if (forceWindowCheck) {
+          if (inTwoPmWindow) {
+            state.lastFiredFridayKey = todayKey;
+            saveState();
+            await sendBrowserNotification(false);
+          } else {
+            const timeStr = now.toLocaleTimeString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+            showStatus(
+              `It is currently ${timeStr}. The automatic 2:00 PM alert fires on Friday between 2:00 PM and 2:15 PM. Use "Send Sample Notification Now" to test immediately.`,
+              'info'
+            );
+          }
+        }
+      }
+
+      /**
+       * Start/refresh active scheduler interval & countdown indicator.
+       */
+      function startScheduler() {
+        if (state.schedulerTimerId) {
+          clearInterval(state.schedulerTimerId);
+        }
+
+        const tick = () => {
+          const now = new Date();
+          els.clockBanner.textContent = `Local Time: ${now.toLocaleString([], {
+            weekday: 'long',
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+          })}`;
+
+          if (!state.alertEnabled) {
+            els.nextCheckCountdown.textContent = 'Alert Off';
+          } else {
+            const secondsLeftInMinute = 60 - now.getSeconds();
+            els.nextCheckCountdown.textContent = `Checking every 60s (${secondsLeftInMinute}s)`;
+          }
+
+          evaluateFridayTwoPmAlert(false);
+        };
+
+        tick();
+        state.schedulerTimerId = setInterval(tick, 15000);
+      }
+
+      /**
+       * Wire up all interactive event listeners.
+       */
+      function bindEvents() {
+        els.dismissBannerBtn.addEventListener('click', hideStatus);
+
+        els.detectLocationBtn.addEventListener('click', detectPhoneLocation);
+
+        els.manualCityForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          searchAndSetCity(els.cityInput.value);
+        });
+
+        els.quickCityBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const city = btn.getAttribute('data-quick-city');
+            if (city) searchAndSetCity(city);
+          });
+        });
+
+        els.offsetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const offset = Number(btn.getAttribute('data-offset'));
+            if ([18, 20, 30, 40].includes(offset)) {
+              state.offsetMinutes = offset;
+              saveState();
+              updateCandleLightingUI();
+              showStatus(`Candle lighting offset updated to ${offset} minutes before sunset.`, 'info');
+            }
+          });
+        });
+
+        els.toggleAlertBtn.addEventListener('click', async () => {
+          if (!state.alertEnabled) {
+            if ('Notification' in window && Notification.permission === 'default') {
+              try {
+                await Notification.requestPermission();
+              } catch (_) {}
+            }
+            state.alertEnabled = true;
+            saveState();
+            updateAlertButtonUI();
+            updateNotificationPermissionUI();
+            showStatus('Friday 2:00 PM alert enabled while this page is open or active.', 'success');
+            evaluateFridayTwoPmAlert(false);
+          } else {
+            state.alertEnabled = false;
+            saveState();
+            updateAlertButtonUI();
+            showStatus('Friday 2:00 PM alert paused.', 'info');
+          }
+        });
+
+        els.sendSampleBtn.addEventListener('click', () => {
+          sendBrowserNotification(true);
+        });
+
+        els.check2pmWindowBtn.addEventListener('click', () => {
+          evaluateFridayTwoPmAlert(true);
+        });
+
+        // Re-check when mobile tab returns to foreground
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            updateCandleLightingUI();
+            updateNotificationPermissionUI();
+            evaluateFridayTwoPmAlert(false);
+          }
+        });
+      }
+
+      /**
+       * Initialize application on DOM ready.
+       */
+      async function init() {
+        loadSavedState();
+        bindEvents();
+        updateNotificationPermissionUI();
+        updateAlertButtonUI();
+
+        els.locationName.textContent = state.location.name;
+        els.locationCoords.textContent = `${state.location.latitude.toFixed(3)}°, ${state.location.longitude.toFixed(3)}° · ${state.location.source}`;
+        updateCandleLightingUI();
+        await fetchShabbatWeather();
+        startScheduler();
+
+        // Automatically attempt non-intrusive GPS lookup on initial load if still on default
+        if (state.location.source === 'Default' && 'geolocation' in navigator) {
+          navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+              await applyLocation(
+                {
+                  name: 'Current Phone Location',
+                  latitude: pos.coords.latitude,
+                  longitude: pos.coords.longitude,
+                  source: 'Phone GPS'
+                },
+                false
+              );
+            },
+            () => {
+              // Silent fallback to default city until user clicks "Use Phone GPS" or enters a city
+            },
+            { timeout: 6000, maximumAge: 600000 }
+          );
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
